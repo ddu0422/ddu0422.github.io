@@ -64,8 +64,8 @@ try{
   if(await page.getByRole('button',{name:'1페이지',exact:true}).getAttribute('aria-current')!=='page')failures.push('Category must reset pagination');
   if(await page.locator('.blog-post').count()!==Math.min(PAGE_SIZE,posts.filter(p=>p.category===category).length))failures.push('Category filtering');
  }
- await filters.getByRole('button',{name:'리더십',exact:true}).click();
- if(!posts.some(p=>p.category==='리더십')&&!await page.getByText('아직 등록된 글이 없어요').isVisible())failures.push('Empty leadership category');
+ await filters.getByRole('button',{name:'리더 노트',exact:true}).click();
+ if(!posts.some(p=>p.category==='리더 노트')&&!await page.getByText('아직 등록된 글이 없어요').isVisible())failures.push('Empty leadership category');
  await filters.getByRole('button',{name:'전체',exact:true}).click();
  await page.getByRole('searchbox',{name:'글 검색'}).fill('Outbox');if(await page.locator('.blog-post').count()!==Math.min(PAGE_SIZE,posts.filter(p=>`${p.title} ${p.description} ${p.category} ${p.tags.join(' ')}`.toLowerCase().includes('outbox')).length))failures.push('Search');
  await page.getByRole('searchbox',{name:'글 검색'}).fill('no matching entry');if(!await page.getByText('검색 결과가 없어요').isVisible())failures.push('Empty state');

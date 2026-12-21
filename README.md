@@ -46,7 +46,7 @@ pnpm dev
 ---
 title: 비관적 락과 영속성 컨텍스트
 description: 비관적 락의 동작과 엔티티 상태 갱신을 정리합니다.
-category: 백엔드
+category: 개발 노트
 tags: [Java, JPA]
 status: Draft
 publishedAt: "2026-10-23"

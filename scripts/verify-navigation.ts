@@ -5,9 +5,25 @@ export async function verifyBlogNavigation(page:Page,url:string){
   await page.setViewportSize({width,height:1000});
   await page.goto(url,{waitUntil:'networkidle'});
   const filters=page.getByRole('group',{name:'카테고리 선택'});
-  await filters.getByRole('button',{name:'백엔드',exact:true}).click();
+  assert.deepEqual(await filters.getByRole('button').allTextContents(),['전체','개발 노트','시스템 노트','인프라 노트','리더 노트']);
+  const descriptions=[
+   ['개발 노트','구현에 대한 나의 생각'],
+   ['시스템 노트','설계에 대한 나의 생각'],
+   ['인프라 노트','운영에 대한 나의 생각'],
+   ['리더 노트','조직과 가치에 대한 나의 생각'],
+  ] as const;
+  for(const [name,description] of descriptions){
+   await filters.getByRole('button',{name,exact:true}).click();
+   assert.ok(await page.getByText(description,{exact:true}).isVisible());
+  }
+  const legacyUrl=new URL(url);
+  legacyUrl.searchParams.set('category','데이터베이스');
+  await page.goto(legacyUrl.href,{waitUntil:'networkidle'});
+  assert.equal(await filters.getByRole('button',{name:'개발 노트',exact:true}).getAttribute('aria-pressed'),'true');
+  assert.ok(await page.getByText('구현에 대한 나의 생각',{exact:true}).isVisible());
+  await filters.getByRole('button',{name:'개발 노트',exact:true}).click();
   await page.getByRole('button',{name:'2페이지',exact:true}).click();
-  assert.equal(new URL(page.url()).searchParams.get('category'),'백엔드');
+  assert.equal(new URL(page.url()).searchParams.get('category'),'개발 노트');
   assert.equal(new URL(page.url()).searchParams.get('page'),'2');
   const titles=await page.locator('.blog-post h3').allTextContents();
   const listUrl=page.url();
@@ -16,19 +32,19 @@ export async function verifyBlogNavigation(page:Page,url:string){
   await page.goBack();
   await page.waitForURL(listUrl);
   await page.waitForSelector('.blog-filters button[aria-pressed="true"]');
-  assert.equal(await filters.getByRole('button',{name:'백엔드',exact:true}).getAttribute('aria-pressed'),'true');
+  assert.equal(await filters.getByRole('button',{name:'개발 노트',exact:true}).getAttribute('aria-pressed'),'true');
   assert.equal(await page.getByRole('button',{name:'2페이지',exact:true}).getAttribute('aria-current'),'page');
   assert.deepEqual(await page.locator('.blog-post h3').allTextContents(),titles);
   await page.reload({waitUntil:'networkidle'});
   assert.deepEqual(await page.locator('.blog-post h3').allTextContents(),titles);
-  await filters.getByRole('button',{name:'시스템 설계',exact:true}).click();
+  await filters.getByRole('button',{name:'시스템 노트',exact:true}).click();
   await page.getByRole('searchbox',{name:'글 검색'}).fill('Outbox');
   await page.waitForFunction(()=>new URLSearchParams(location.search).get('q')==='Outbox');
   const searchUrl=page.url();
   await page.locator('.blog-post h3 a').first().click();await page.waitForURL('**/posts/**');
   await page.goBack();await page.waitForURL(searchUrl);
   await page.waitForSelector('input[value="Outbox"]');
-  assert.equal(await filters.getByRole('button',{name:'시스템 설계',exact:true}).getAttribute('aria-pressed'),'true');
+  assert.equal(await filters.getByRole('button',{name:'시스템 노트',exact:true}).getAttribute('aria-pressed'),'true');
   assert.equal(await page.getByRole('searchbox',{name:'글 검색'}).inputValue(),'Outbox');
   await page.locator('.blog-post h3 a').first().click();await page.waitForURL('**/posts/**');
   // Previous/next links use client navigation: the TOC must change with the article.
